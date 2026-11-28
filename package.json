@@ -1,0 +1,94 @@
+{
+  "name": "@dsh-plugin/dsh-llm-enhancement",
+  "version": "0.1.0",
+  "description": "Enhances model settings with provider reasoning defaults and per-model native tool routing, and preserves GPT-6.2 Responses instruction history on verified hosts.",
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    "./loader-check": "./loader-check.mjs",
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "loader-check.mjs",
+    "lib",
+    "src",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('lib', { recursive: true, force: true });\"",
+    "build": "npm run clean && tsc -p tsconfig.json && tsc -p tsconfig.client.build.json && tsdown --config tsdown.client.config.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.client.json --noEmit",
+    "test": "npm run build && node --test \"tests/*.test.ts\" \"tests/*.test.mjs\"",
+    "prepack": "npm run build"
+  },
+  "license": "LGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dsh-plugins/dsh-llm-enhancement.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "plugin",
+    "llm",
+    "responses",
+    "reasoning",
+    "tools",
+    "prompt-cache"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/dsh-llm": "^0.2.2-rc.2",
+    "@dsh-plugin/dsh-dynamic-tools": "^0.1.0",
+    "@dsh-plugin/dsh-loader": "^2.0.0-dev.45136353623"
+  },
+  "peerDependenciesMeta": {
+    "@dsh-plugin/dsh-dynamic-tools": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/dsh-agent": "0.2.2-rc.2",
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.2",
+    "@dsh-plugin/dsh-loader": "2.0.0-dev.45136353623",
+    "@types/node": "^24.13.3",
+    "jsdom": "^26.1.0",
+    "tsdown": "0.22.2",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@dsh-plugin/dsh-loader"
+      ]
+    }
+  }
+}

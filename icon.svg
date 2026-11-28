@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="LLM enhancements">
+  <path d="M7 10h22M7 18h22M7 26h22" fill="none" stroke="#5573c9" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="14" cy="10" r="3" fill="#f4f6fb" stroke="#5573c9" stroke-width="2.5"/>
+  <circle cx="23" cy="18" r="3" fill="#f4f6fb" stroke="#d27645" stroke-width="2.5"/>
+  <circle cx="11" cy="26" r="3" fill="#f4f6fb" stroke="#5573c9" stroke-width="2.5"/>
+</svg>

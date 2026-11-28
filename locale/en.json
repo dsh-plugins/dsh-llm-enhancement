@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "LLM enhancements",
+    "description": "Adds GPT-6.2 Responses instruction-history compatibility, provider reasoning defaults, and per-model native tool routing controls."
+  }
+}
