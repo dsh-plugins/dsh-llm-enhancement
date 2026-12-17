@@ -1,10 +1,9 @@
-import type { DshLoaderUi } from '@dsh-plugin/dsh-loader/client';
 import type { IApiClient } from './api.js';
 import { type EnhancementKey } from './locales.js';
 import { type ClientContext as NativeToolsContext } from './nativeToolsInject.js';
 export declare const name = "@dsh-plugin/dsh-llm-enhancement";
 export declare const inject: string[];
-interface ClientContext extends NativeToolsContext {
+interface ClientContext extends Omit<NativeToolsContext, 'onDomSettled'> {
     effect(fn: () => void | (() => void)): void;
     locale: {
         register(id: string, dictionaries: unknown): () => void;
@@ -13,7 +12,6 @@ interface ClientContext extends NativeToolsContext {
     get(name: 'connection'): {
         api: IApiClient;
     };
-    dshLoaderUi: Pick<DshLoaderUi, 'onDomSettled'>;
 }
 export declare function apply(ctx: ClientContext): void;
 export {};

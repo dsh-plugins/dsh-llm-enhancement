@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 
-const external = ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client', '@deepseek-ai/cordis', '@dsh-plugin/dsh-loader/client']
+const external = ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client', '@deepseek-ai/cordis']
 
 export default {
   entry: { client: fileURLToPath(new URL('./src/client/index.ts', import.meta.url)) },

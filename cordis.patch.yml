@@ -1,5 +1,3 @@
 - insert:
-    - id: dsh-llm-enhancement-loader-check
-      name: '@dsh-plugin/dsh-llm-enhancement/loader-check'
     - id: dsh-llm-enhancement
       name: '@dsh-plugin/dsh-llm-enhancement'

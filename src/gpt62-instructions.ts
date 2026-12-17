@@ -2,7 +2,6 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Context } from '@deepseek-ai/cordis';
 import type { Agent } from '@deepseek-ai/dsh-agent';
 import type {} from '@deepseek-ai/dsh-llm';
-import type { HostAPI } from '@dsh-plugin/dsh-loader';
 import { isResponsesProtocol } from './provider-options.js';
 
 interface Route { provider: string; model: string }
@@ -20,9 +19,30 @@ interface Runtime {
   registration?(provider: string): { adapter?: Adapter };
 }
 
-// These are the stock Host builds whose prepare/stream descriptor seam is tested.
+function patchMethod<T extends object, K extends keyof T>(
+  target: T,
+  key: K,
+  wrap: (original: NonNullable<T[K]>) => NonNullable<T[K]>,
+): { dispose(): void } {
+  const original = target[key];
+  if (typeof original !== 'function') {
+    return { dispose() {} };
+  }
+  const ownDescriptor = Object.getOwnPropertyDescriptor(target, key);
+  const wrapped = wrap(original as NonNullable<T[K]>);
+  target[key] = wrapped;
+  return {
+    dispose() {
+      if (target[key] !== wrapped) return;
+      if (ownDescriptor) Object.defineProperty(target, key, ownDescriptor);
+      else Reflect.deleteProperty(target, key);
+    },
+  };
+}
+
+// These are the stock Host builds whose prepare/stream descriptor seam is verified.
 export function supportsGpt62InstructionsHost(version?: string): boolean {
-  return /^0\.2\.(?:2-rc\.5|3-alpha\.2)(?:\+[0-9A-Za-z.-]+)?$/.test(version ?? '');
+  return /^(?:0\.2\.(?:2-rc\.5|3-alpha\.2)|0\.3\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+[0-9A-Za-z.-]+)?$/.test(version ?? '');
 }
 
 export function isGpt62Model(model: string): boolean {
@@ -35,7 +55,7 @@ export function preserveInstructionsPrefix<T extends Descriptor>(model: T, name:
 }
 
 /** Run only model lookup for a genuine agent request; leave the stored transcript and SDK payload alone. */
-export function installGpt62Instructions(ctx: Context, patch: HostAPI['patch']): () => void {
+export function installGpt62Instructions(ctx: Context): () => void {
   const runtime = (Reflect.get(ctx.llm, Symbol.for('cordis.original')) ?? ctx.llm) as Runtime;
   if (typeof runtime.prepareCall !== 'function' || typeof runtime.registration !== 'function') return () => {};
 
@@ -56,7 +76,7 @@ export function installGpt62Instructions(ctx: Context, patch: HostAPI['patch']):
   };
   const hookAdapter = (adapter: Adapter) => {
     if (adapterHooks.has(adapter) || typeof adapter.modelOf !== 'function' || typeof adapter.prepareCall !== 'function') return;
-    const handle = patch.method(adapter as Required<Adapter>, 'modelOf', original => function(this: Adapter, snapshot, provider, model) {
+    const handle = patchMethod(adapter as Required<Adapter>, 'modelOf', original => function(this: Adapter, snapshot, provider, model) {
       const descriptor = original.call(this, snapshot, provider, model);
       const call = scope.getStore();
       if (!active || call === undefined || call.consumed || provider !== call.route.provider || model !== call.route.model) return descriptor;
@@ -69,22 +89,22 @@ export function installGpt62Instructions(ctx: Context, patch: HostAPI['patch']):
       return adapted.compat?.supportsAdditionalTools === true
         ? { ...adapted, compat: { ...adapted.compat, supportsAdditionalTools: false } }
         : adapted;
-    }, { id: 'dsh-llm-enhancement:gpt-6.2-instructions-model' });
+    });
     try {
-      const prepared = patch.method(adapter as Required<Adapter>, 'prepareCall', original => async function(this: Adapter, provider, model, ...args) {
+      const prepared = patchMethod(adapter as Required<Adapter>, 'prepareCall', original => async function(this: Adapter, provider, model, ...args) {
         const call = scope.getStore();
         const result = await original.call(this, provider, model, ...args);
         if (!active || call?.phase !== 'prepare' || !call.changed || provider !== call.route.provider || model !== call.route.model) return result;
         // Do not enable unrelated tool-update capabilities from conversationUpdates.
         return { ...result, model: { ...result.model, systemPromptUpdate: 'in-history' } };
-      }, { id: 'dsh-llm-enhancement:gpt-6.2-instructions-adapter-prepare' });
+      });
       adapterHooks.set(adapter, () => { prepared.dispose(); handle.dispose(); });
     } catch (error) {
       handle.dispose();
       throw error;
     }
   };
-  const prepare = patch.method(runtime as Required<Runtime>, 'prepareCall', original => async function(this: Runtime, config, ...args) {
+  const prepare = patchMethod(runtime as Required<Runtime>, 'prepareCall', original => async function(this: Runtime, config, ...args) {
     if (!active || !marked.delete(config)) return original.call(this, config, ...args);
     let adapter: Adapter | undefined;
     try { adapter = this.registration?.(config.provider).adapter; }
@@ -114,7 +134,7 @@ export function installGpt62Instructions(ctx: Context, patch: HostAPI['patch']):
         };
       },
     });
-  }, { id: 'dsh-llm-enhancement:gpt-6.2-instructions-prepare' });
+  });
 
   for (const agent of ctx.get('agents')?.list() ?? []) hookAgent(agent);
   const created = ctx.on('agent/created', ({ agent }) => { hookAgent(agent); return undefined; });

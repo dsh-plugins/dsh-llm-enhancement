@@ -1,11 +1,11 @@
-import { createConfigClient, type ConfigView, type DshLoaderUi } from '@dsh-plugin/dsh-loader/client'
+import { createConfigClient, defaultConfigRoutePrefix, type ConfigView } from '@dsh-plugin/dsh-config-api/client'
 import { responsesEnabled, setResponsesOverride, type ResponsesOverride, type ResponsesSettings } from './route-settings.ts'
 import { modelRows, savedProvider, type ModelRow, type ProviderEntry } from './model-cards.ts'
 import { submissionOutcome } from './submission.ts'
 
-/** 仅通过 loader 适配的公开目录和独立配置接口读写路由。 */
+/** 通过公开目录和 `@dsh-plugin/dsh-config-api` 独立配置接口读写路由。 */
 export interface ClientContext {
-  readonly dshLoaderUi: Pick<DshLoaderUi, 'onDomSettled'>
+  readonly onDomSettled: (listener: () => void) => () => void
   readonly connection: { api: { llm: {
     providers(input: object): Promise<{ result: { ok: true, value: { providers: ProviderEntry[] } } | { ok: false, error: { message: string } } }>
   } } }
@@ -31,7 +31,11 @@ interface EditorDraft {
 export function registerNativeTools(ctx: ClientContext): void {
   ctx.effect(() => {
     const lifetime = new AbortController()
-    const client = createConfigClient((url, init) => fetch(url, { ...init, signal: lifetime.signal }), url => new EventSource(url))
+    const client = createConfigClient(
+      (url, init) => fetch(url, { ...init, signal: lifetime.signal }),
+      url => new EventSource(url),
+      defaultConfigRoutePrefix('dsh-dynamic-tools'),
+    )
     const controls = new Map<HTMLInputElement, Control>()
     const drafts = new Map<HTMLElement, EditorDraft>()
     let providers: ProviderEntry[] = []
@@ -190,7 +194,7 @@ export function registerNativeTools(ctx: ClientContext): void {
       if (event.target instanceof HTMLInputElement && /^(模型 ID |Model ID |Provider ID$)/.test(event.target.getAttribute('aria-label') ?? '')) { sweep() }
     }
     const refresh = (): void => { void readConfig(); void refreshDirectory() }
-    const stopObserving = ctx.dshLoaderUi.onDomSettled(sweep)
+    const stopObserving = ctx.onDomSettled(sweep)
     const unsubscribe = client.subscribe(() => { void readConfig() })
     document.addEventListener('click', onClick, true)
     document.addEventListener('input', onInput, true)

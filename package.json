@@ -6,7 +6,6 @@
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
   "exports": {
-    "./loader-check": "./loader-check.mjs",
     ".": {
       "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
@@ -20,7 +19,6 @@
     "./icon": "./icon.svg"
   },
   "files": [
-    "loader-check.mjs",
     "lib",
     "src",
     "cordis.patch.yml",
@@ -55,10 +53,9 @@
     "prompt-cache"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.1.0",
-    "@deepseek-ai/dsh-llm": "^0.2.2-rc.2",
-    "@dsh-plugin/dsh-dynamic-tools": "^0.1.0",
-    "@dsh-plugin/dsh-loader": "^2.0.0-dev.45136353623"
+    "@deepseek-ai/cordis": "^4.2.1",
+    "@deepseek-ai/dsh-llm": "^0.3.0-rc.3",
+    "@dsh-plugin/dsh-dynamic-tools": "^0.1.0"
   },
   "peerDependenciesMeta": {
     "@dsh-plugin/dsh-dynamic-tools": {
@@ -66,17 +63,18 @@
     }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "^4.1.0",
-    "@deepseek-ai/dsh-agent": "0.2.2-rc.2",
-    "@deepseek-ai/dsh-llm": "0.2.2-rc.2",
-    "@dsh-plugin/dsh-loader": "2.0.0-dev.45136353623",
+    "@deepseek-ai/cordis": "4.2.1",
+    "@deepseek-ai/dsh-agent": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.3",
+    "@dsh-plugin/dsh-config-api": "^0.1.0",
     "@types/node": "^24.13.3",
     "jsdom": "^26.1.0",
     "tsdown": "0.22.2",
     "typescript": "5.9.3"
   },
   "engines": {
-    "node": ">=24.9.0"
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": "^0.3.0-rc.3"
   },
   "dsh": {
     "bundle": {
@@ -86,8 +84,7 @@
       "platform": "web",
       "inject": [
         "@deepseek-ai/dsh-client-connection",
-        "@deepseek-ai/dsh-client-locale",
-        "@dsh-plugin/dsh-loader"
+        "@deepseek-ai/dsh-client-locale"
       ]
     }
   }

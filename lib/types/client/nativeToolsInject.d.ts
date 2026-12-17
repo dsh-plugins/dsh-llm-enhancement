@@ -1,8 +1,7 @@
-import { type DshLoaderUi } from '@dsh-plugin/dsh-loader/client';
 import { type ProviderEntry } from './model-cards.ts';
-/** 仅通过 loader 适配的公开目录和独立配置接口读写路由。 */
+/** 通过公开目录和 `@dsh-plugin/dsh-config-api` 独立配置接口读写路由。 */
 export interface ClientContext {
-    readonly dshLoaderUi: Pick<DshLoaderUi, 'onDomSettled'>;
+    readonly onDomSettled: (listener: () => void) => () => void;
     readonly connection: {
         api: {
             llm: {

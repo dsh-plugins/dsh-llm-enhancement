@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { isGpt62Model, preserveInstructionsPrefix, supportsGpt62InstructionsHost } from '../lib/gpt62-instructions.js'
 
 test('只在已经验证 prepare 和 descriptor 接口的宿主上启用', () => {
-  for (const version of ['0.2.2-rc.5', '0.2.3-alpha.2', '0.2.3-alpha.2+build']) {
+  for (const version of ['0.2.2-rc.5', '0.2.3-alpha.2', '0.2.3-alpha.2+build', '0.3.0-rc.3']) {
     assert.ok(supportsGpt62InstructionsHost(version))
   }
   for (const version of [undefined, '0.2.2-rc.4', '0.2.3-alpha.1', '0.2.3', '0.2.4-alpha.2']) {
