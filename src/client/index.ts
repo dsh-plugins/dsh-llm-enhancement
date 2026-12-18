@@ -1,18 +1,18 @@
-import type { IApiClient } from './api.js'
+import { createApiClient, type ClientApiContext } from './api.js'
 import { en, zh, type EnhancementKey } from './locales.js'
 import { startProviderSettingsInjection } from './providerSettingsInject.js'
-import { registerNativeTools, type ClientContext as NativeToolsContext } from './nativeToolsInject.js'
+import { registerNativeTools } from './nativeToolsInject.js'
 
 export const name = '@dsh-plugin/dsh-llm-enhancement'
-export const inject = ['locale', 'connection']
+export const inject = ['locale']
 
-interface ClientContext extends Omit<NativeToolsContext, 'onDomSettled'> {
+interface ClientContext extends ClientApiContext {
   effect(fn: () => void | (() => void)): void
   locale: {
     register(id: string, dictionaries: unknown): () => void
     bind(id: string): (key: EnhancementKey) => string
   }
-  get(name: 'connection'): { api: IApiClient }
+  get(name: string): unknown
 }
 
 function createDomSettledSource(): {
@@ -73,7 +73,7 @@ function createDomSettledSource(): {
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => ctx.locale.register('dsh-llm-enhancement', { zh, en }))
   const t = ctx.locale.bind('dsh-llm-enhancement')
-  const api = ctx.get('connection').api
+  const api = createApiClient(ctx)
   const domSettled = createDomSettledSource()
   ctx.effect(() => {
     const stopProviders = startProviderSettingsInjection(api, t, domSettled.subscribe)
@@ -84,7 +84,7 @@ export function apply(ctx: ClientContext): void {
   })
   registerNativeTools({
     onDomSettled: domSettled.subscribe,
-    connection: ctx.connection,
-    effect: (cb) => ctx.effect(cb),
+    connection: { api },
+    effect: cb => ctx.effect(cb),
   })
 }

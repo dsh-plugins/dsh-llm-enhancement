@@ -10,14 +10,15 @@ interface RpcError {
     message: string;
     details?: unknown;
 }
+type RemoteResult<T> = {
+    ok: true;
+    value: T;
+} | {
+    ok: false;
+    error: RpcError;
+};
 interface RpcResponse<T> {
-    result: {
-        ok: true;
-        value: T;
-    } | {
-        ok: false;
-        error: RpcError;
-    };
+    result: RemoteResult<T>;
 }
 export type SettingsPathOp = {
     op: 'unset';
@@ -27,14 +28,18 @@ export type SettingsPathOp = {
     path: readonly string[];
     value: unknown;
 };
+export interface ProviderDirectoryEntry {
+    provider: string;
+    displayName: string;
+    settingsNs?: string;
+    settingsPath?: readonly string[];
+    active?: boolean;
+    declared?: boolean;
+}
 export interface IApiClient {
     llm: {
         providers(input: object): Promise<RpcResponse<{
-            providers: Array<{
-                provider: string;
-                displayName: string;
-                settingsNs?: string;
-            }>;
+            providers: Array<ProviderDirectoryEntry>;
         }>>;
     };
     settings: {
@@ -54,6 +59,16 @@ export interface IApiClient {
         }): Promise<RpcResponse<SettingsNamespaceView>>;
     };
 }
+export interface ClientApiContext {
+    get?(name: string): unknown;
+    inject?(names: string[], callback: (scope: any) => unknown): unknown;
+    effect?(fn: () => void | (() => void)): unknown;
+}
+/**
+ * Resolve host RPCs from legacy `connection.api` when present, or DSH 0.3+ `remote.*`
+ * Typert namespaces (`remote.settings`, `remote.llm`).
+ */
+export declare function createApiClient(ctx: ClientApiContext): IApiClient;
 export declare class EnhancementApiError extends Error {
     readonly code: string;
     readonly details: unknown;
