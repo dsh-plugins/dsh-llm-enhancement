@@ -53,8 +53,8 @@
     "prompt-cache"
   ],
   "peerDependencies": {
-    "@deepseek-ai/cordis": "^4.2.1",
-    "@deepseek-ai/dsh-llm": "^0.3.0-rc.3",
+    "@deepseek-ai/cordis": "^4.2.2-alpha.3",
+    "@deepseek-ai/dsh-llm": "^0.4.0-alpha.1",
     "@dsh-plugin/dsh-dynamic-tools": "^0.1.0"
   },
   "peerDependenciesMeta": {
@@ -63,9 +63,9 @@
     }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.1",
-    "@deepseek-ai/dsh-agent": "0.3.0-rc.3",
-    "@deepseek-ai/dsh-llm": "0.3.0-rc.3",
+    "@deepseek-ai/cordis": "4.2.2-alpha.3",
+    "@deepseek-ai/dsh-agent": "0.4.0-alpha.1",
+    "@deepseek-ai/dsh-llm": "0.4.0-alpha.1",
     "@dsh-plugin/dsh-config-api": "^0.1.0",
     "@types/node": "^24.13.3",
     "jsdom": "^26.1.0",
@@ -74,7 +74,7 @@
   },
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
-    "dsh": "^0.3.0-rc.3"
+    "dsh": "^0.4.0-alpha.1"
   },
   "dsh": {
     "bundle": {
